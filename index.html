@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Divine Store - Shop the Best</title>
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Favicon -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🛒</text></svg>">
+    <style>
+        :root {
+            --primary-dark: #121212;
+            --secondary-dark: #1e1e1e;
+            --text-dark: #f8f9fa;
+            --accent-color: #7c4dff;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.25);
+        }
+
+        .light-mode {
+            --primary-dark: #f8f9fa;
+            --secondary-dark: #e9ecef;
+            --text-dark: #121212;
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--primary-dark);
+            color: var(--text-dark);
+            transition: all 0.4s ease;
+        }
+
+        .navbar, .footer, .card, .form-control, .btn-outline-secondary {
+            background-color: var(--secondary-dark) !important;
+            color: var(--text-dark) !important;
+            transition: all 0.4s ease;
+        }
+
+        .navbar-brand, .nav-link, .footer a {
+            color: var(--text-dark) !important;
+        }
+
+        .card {
+            border: none;
+            box-shadow: var(--shadow);
+        }
+
+        .hero-section {
+            background: linear-gradient(rgba(18, 18, 18, 0.7), rgba(18, 18, 18, 0.7)), url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80');
+            background-size: cover;
+            background-position: center;
+            height: 90vh;
+            display: flex;
+            align-items: center;
+            padding: 2rem 0;
+        }
+
+        .light-mode .hero-section {
+            background: linear-gradient(rgba(248, 249, 250, 0.7), rgba(248, 249, 250, 0.7)), url('https://images.unsplash.com/photo-1607082348824-0a96f2a4b9da?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .btn-primary {
+            background-color: var(--accent-color);
+            border: none;
+            padding: 0.8rem 2rem;
+            font-weight: 500;
+        }
+
+        .btn-primary:hover {
+            background-color: #6b3ce8;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .category-card, .product-card {
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            overflow: hidden;
+        }
+
+        .category-card:hover, .product-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow);
+        }
+
+        .product-image {
+            height: 200px;
+            object-fit: cover;
+        }
+
+        .section-title {
+            position: relative;
+            margin-bottom: 2rem;
+            font-weight: 700;
+        }
+
+        .section-title::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            width: 50px;
+            height: 4px;
+            background-color: var(--accent-color);
+        }
+
+        .cart-item {
+            border-bottom: 1px solid #444;
+            padding: 1rem 0;
+        }
+
+        .light-mode .cart-item {
+            border-bottom: 1px solid #ddd;
+        }
+
+        .form-control {
+            border: 1px solid #444;
+        }
+
+        .light-mode .form-control {
+            border: 1px solid #ced4da;
+        }
+
+        .mode-toggle {
+            cursor: pointer;
+            font-size: 1.5rem;
+        }
+
+        .preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--primary-dark);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(124, 77, 255, 0.2);
+            border-radius: 50%;
+            border-top-color: var(--accent-color);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+        }
+
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .social-icon {
+            font-size: 1.5rem;
+            margin: 0 10px;
+            transition: color 0.3s ease;
+        }
+
+        .social-icon:hover {
+            color: var(--accent-color) !important;
+        }
+    </style>
+</head>
+<body>
+    <!-- Preloader -->
+    <div class="preloader">
+        <div class="spinner"></div>
+    </div>
+
+    <!-- Header / Navbar -->
+    <nav class="navbar navbar-expand-lg navbar-dark fixed-top py-3">
+        <div class="container">
+            <a class="navbar-brand fw-bold" href="#">Divine Store</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#shop">Shop</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#categories">Categories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#cart">Cart <span class="badge bg-primary rounded-pill cart-count">0</span></a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#contact">Contact</a>
+                    </li>
+                </ul>
+                <div class="ms-3 mode-toggle">
+                    <i class="fas fa-moon"></i>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero-section">
+        <div class="container text-center">
+            <h1 class="display-4 fw-bold mb-4">Shop the Best, Style with Divine</h1>
+            <p class="lead mb-5">Discover the latest trends and elevate your style with our premium collection</p>
+            <a href="#shop" class="btn btn-primary btn-lg">Shop Now</a>
+        </div>
+    </section>
+
+    <!-- Categories Section -->
+    <section id="categories" class="py-5">
+        <div class="container">
+            <h2 class="section-title">Categories</h2>
+            <div class="row g-4">
+                <div class="col-md-3 col-sm-6">
+                    <div class="card category-card h-100 text-center p-4">
+                        <i class="fas fa-tshirt fa-3x mb-3"></i>
+                        <h3>Clothing</h3>
+                        <p>Trendy and comfortable clothing for all occasions</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card category-card h-100 text-center p-4">
+                        <i class="fas fa-shoe-prints fa-3x mb-3"></i>
+                        <h3>Shoes</h3>
+                        <p>Stylish footwear for every step of your journey</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card category-card h-100 text-center p-4">
+                        <i class="fas fa-gem fa-3x mb-3"></i>
+                        <h3>Accessories</h3>
+                        <p>Complete your look with our elegant accessories</p>
+                    </div>
+                </div>
+                <div class="col-md-3 col-sm-6">
+                    <div class="card category-card h-100 text-center p-4">
+                        <i class="fas fa-laptop fa-3x mb-3"></i>
+                        <h3>Electronics</h3>
+                        <p>Cutting-edge gadgets and electronics</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Shop Section -->
+    <section id="shop" class="py-5 bg-secondary">
+        <div class="container">
+            <h2 class="section-title">Featured Products</h2>
+            <div class="row g-4">
+                <!-- Product 1 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="card product-card h-100">
+                        <img src="https://images.unsplash.com/photo-1523381210434-271e8be1f52b?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80" class="card-img-top product-image" alt="Fashionable T-Shirt">
+                        <div class="card-body">
+                            <h5 class="card-title">Premium Cotton T-Shirt</h5>
+                            <p class="text-primary fw-bold">$29.99</p>
+                            <p class="card-text">Soft, comfortable cotton t-shirt perfect for everyday wear. Available in multiple colors.</p>
+                            <button class="btn btn-outline-primary add-to-cart" data-product="Premium Cotton T-Shirt" data-price="29.99">Add to Cart</button>
+                            <button class="btn btn-outline-secondary ms-2">View Details</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 2 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="card product-card h-100">
+                        <img src="https://images.unsplash.com/photo-1542291026-7eec264c27ff?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80" class="card-img-top product-image" alt="Sport Shoes">
+                        <div class="card-body">
+                            <h5 class="card-title">Running Shoes</h5>
+                            <p class="text-primary fw-bold">$89.99</p>
+                            <p class="card-text">High-performance running shoes with cushioning technology for maximum comfort.</p>
+                            <button class="btn btn-outline-primary add-to-cart" data-product="Running Shoes" data-price="89.99">Add to Cart</button>
+                            <button class="btn btn-outline-secondary ms-2">View Details</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 3 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="card product-card h-100">
+                        <img src="https://images.unsplash.com/photo-1584917865442-de89df76afd3?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80" class="card-img-top product-image" alt="Designer Bag">
+                        <div class="card-body">
+                            <h5 class="card-title">Designer Handbag</h5>
+                            <p class="text-primary fw-bold">$59.99</p>
+                            <p class="card-text">Elegant handbag with multiple compartments. Perfect for both casual and formal occasions.</p>
+                            <button class="btn btn-outline-primary add-to-cart" data-product="Designer Handbag" data-price="59.99">Add to Cart</button>
+                            <button class="btn btn-outline-secondary ms-2">View Details</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 4 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="card product-card h-100">
+                        <img src="https://images.unsplash.com/photo-1546868871-7041f2a55e12?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80" class="card-img-top product-image" alt="Smart Watch">
+                        <div class="card-body">
+                            <h5 class="card-title">Smart Watch</h5>
+                            <p class="text-primary fw-bold">$199.99</p>
+                            <p class="card-text">Feature-rich smartwatch with health monitoring, notifications, and long battery life.</p>
+                            <button class="btn btn-outline-primary add-to-cart" data-product="Smart Watch" data-price="199.99">Add to Cart</button>
+                            <button class="btn btn-outline-secondary ms-2">View Details</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 5 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="card product-card h-100">
+                        <img src="https://images.unsplash.com/photo-1591047139829-d91aecb6caea?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80" class="card-img-top product-image" alt="Jeans">
+                        <div class="card-body">
+                            <h5 class="card-title">Slim Fit Jeans</h5>
+                            <p class="text-primary fw-bold">$49.99</p>
+                            <p class="card-text">Comfortable and stylish slim fit jeans made from high-quality denim.</p>
+                            <button class="btn btn-outline-primary add-to-cart" data-product="Slim Fit Jeans" data-price="49.99">Add to Cart</button>
+                            <button class="btn btn-outline-secondary ms-2">View Details</button>
+                        </div>
+                    </div>
+                </div>
+                <!-- Product 6 -->
+                <div class="col-lg-4 col-md-6">
+                    <div class="card product-card h-100">
+                        <img src="https://images.unsplash.com/photo-1531297484001-80022131f5a1?ixlib=rb-4.0.3&auto=format&fit=crop&w=1770&q=80" class="card-img-top product-image" alt="Laptop">
+                        <div class="card-body">
+                            <h5 class="card-title">Ultrabook Laptop</h5>
+                            <p class="text-primary fw-bold">$1299.99</p>
+                            <p class="card-text">Powerful and lightweight laptop with high-resolution display and long battery life.</p>
+                            <button class="btn btn-outline-primary add-to-cart" data-product="Ultrabook Laptop" data-price="1299.99">Add to Cart</button>
+                            <button class="btn btn-outline-secondary ms-2">View Details</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cart Section -->
+    <section id="cart" class="py-5">
+        <div class="container">
+            <h2 class="section-title">Your Cart</h2>
+            <div class="row">
+                <div class="col-lg-8">
+                    <div class="card">
+                        <div class="card-body">
+                            <div id="cart-items">
+                                <p class="text-center py-4">Your cart is currently empty.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-4">
+                    <div class="card">
+                        <div class="card-body">
+                            <h5 class="card-title">Order Summary</h5>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Subtotal:</span>
+                                <span id="cart-subtotal">$0.00</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span>Shipping:</span>
+                                <span>$10.00</span>
+                            </div>
+                            <hr>
+                            <div class="d-flex justify-content-between mb-3">
+                                <strong>Total:</strong>
+                                <strong id="cart-total">$10.00</strong>
+                            </div>
+                            <button class="btn btn-primary w-100">Proceed to Checkout</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="py-5 bg-secondary">
+        <div class="container">
+            <h2 class="section-title">Contact Us</h2>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Send us a message</h5>
+                            <form>
+                                <div class="mb-3">
+                                    <label for="name" class="form-label">Name</label>
+                                    <input type="text" class="form-control" id="name" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="email" class="form-label">Email</label>
+                                    <input type="email" class="form-control" id="email" required>
+                                </div>
+                                <div class="mb-3">
+                                    <label for="message" class="form-label">Message</label>
+                                    <textarea class="form-control" id="message" rows="4" required></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-primary">Send Message</button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="card h-100">
+                        <div class="card-body">
+                            <h5 class="card-title">Contact Information</h5>
+                            <ul class="list-unstyled">
+                                <li class="mb-3"><i class="fas fa-envelope me-2"></i> divinestore@gmail.com</li>
+                                <li class="mb-3"><i class="fas fa-phone me-2"></i> 08100309792</li>
+                                <li class="mb-3"><i class="fab fa-github me-2"></i> github.com/divictor101</li>
+                            </ul>
+                            <div class="mt-4">
+                                <h6>Store Hours</h6>
+                                <p>Monday - Friday: 9am - 8pm<br>Saturday: 10am - 6pm<br>Sunday: Closed</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer py-4">
+        <div class="container">
+            <div class="row">
+                <div class="col-md-6">
+                    <p>© 2025 Divine Store. All Rights Reserved.</p>
+                </div>
+                <div class="col-md-6 text-md-end">
+                    <a href="#" class="social-icon"><i class="fab fa-github"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-icon"><i class="fab fa-instagram"></i></a>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap & jQuery JS -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0-alpha1/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        $(document).ready(function() {
+            // Preloader
+            setTimeout(function() {
+                $('.preloader').fadeOut();
+            }, 1500);
+
+            // Light/Dark Mode Toggle
+            $('.mode-toggle').click(function() {
+                $('body').toggleClass('light-mode');
+                $('.mode-toggle i').toggleClass('fa-moon fa-sun');
+                
+                // Update icon based on current mode
+                if ($('body').hasClass('light-mode')) {
+                    localStorage.setItem('theme', 'light');
+                } else {
+                    localStorage.setItem('theme', 'dark');
+                }
+            });
+
+            // Check for saved theme preference
+            if (localStorage.getItem('theme') === 'light') {
+                $('body').addClass('light-mode');
+                $('.mode-toggle i').removeClass('fa-moon').addClass('fa-sun');
+            }
+
+            // Smooth scrolling for navigation links
+            $('a[href^="#"]').on('click', function(e) {
+                e.preventDefault();
+                var target = this.hash;
+                var $target = $(target);
+                $('html, body').animate({
+                    'scrollTop': $target.offset().top - 70
+                }, 800, 'swing');
+            });
+
+            // Cart functionality
+            let cart = [];
+            let cartCount = 0;
+            
+            $('.add-to-cart').click(function() {
+                const product = $(this).data('product');
+                const price = parseFloat($(this).data('price'));
+                
+                // Check if product already in cart
+                const existingItem = cart.find(item => item.product === product);
+                
+                if (existingItem) {
+                    existingItem.quantity += 1;
+                } else {
+                    cart.push({
+                        product: product,
+                        price: price,
+                        quantity: 1
+                    });
+                }
+                
+                cartCount += 1;
+                updateCart();
+                
+                // Show notification
+                $('<div class="alert alert-success position-fixed top-0 end-0 m-3">Item added to cart!</div>')
+                    .hide().appendTo('body').fadeIn()
+                    .delay(2000).fadeOut(function() {
+                        $(this).remove();
+                    });
+            });
+            
+            function updateCart() {
+                // Update cart count badge
+                $('.cart-count').text(cartCount);
+                
+                // Update cart items
+                const cartItems = $('#cart-items');
+                cartItems.empty();
+                
+                if (cart.length === 0) {
+                    cartItems.append('<p class="text-center py-4">Your cart is currently empty.</p>');
+                } else {
+                    let subtotal = 0;
+                    
+                    cart.forEach(item => {
+                        const itemTotal = item.price * item.quantity;
+                        subtotal += itemTotal;
+                        
+                        cartItems.append(`
+                            <div class="cart-item">
+                                <div class="d-flex justify-content-between">
+                                    <h6>${item.product}</h6>
+                                    <span>$${itemTotal.toFixed(2)}</span>
+                                </div>
+                                <div class="d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <button class="btn btn-sm btn-outline-secondary decrease-item" data-product="${item.product}">-</button>
+                                        <span class="mx-2">${item.quantity}</span>
+                                        <button class="btn btn-sm btn-outline-secondary increase-item" data-product="${item.product}">+</button>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-danger remove-item" data-product="${item.product}">Remove</button>
+                                </div>
+                            </div>
+                        `);
+                    });
+                    
+                    // Add event listeners for cart buttons
+                    $('.increase-item').click(function() {
+                        const product = $(this).data('product');
+                        const item = cart.find(item => item.product === product);
+                        item.quantity += 1;
+                        cartCount += 1;
+                        updateCart();
+                    });
+                    
+                    $('.decrease-item').click(function() {
+                        const product = $(this).data('product');
+                        const item = cart.find(item => item.product === product);
+                        
+                        if (item.quantity > 1) {
+                            item.quantity -= 1;
+                            cartCount -= 1;
+                        } else {
+                            cart = cart.filter(i => i.product !== product);
+                            cartCount -= 1;
+                        }
+                        
+                        updateCart();
+                    });
+                    
+                    $('.remove-item').click(function() {
+                        const product = $(this).data('product');
+                        const item = cart.find(item => item.product === product);
+                        cartCount -= item.quantity;
+                        cart = cart.filter(i => i.product !== product);
+                        updateCart();
+                    });
+                    
+                    // Update totals
+                    $('#cart-subtotal').text('$' + subtotal.toFixed(2));
+                    $('#cart-total').text('$' + (subtotal + 10).toFixed(2));
+                }
+            }
+            
+            // Fade in elements on scroll
+            function checkFade() {
+                $('.fade-in').each(function() {
+                    const position = $(this).offset().top;
+                    const scroll = $(window).scrollTop();
+                    const windowHeight = $(window).height();
+                    
+                    if (scroll + windowHeight - 100 > position) {
+                        $(this).addClass('visible');
+                    }
+                });
+            }
+            
+            checkFade();
+            $(window).scroll(checkFade);
+            
+            // Initialize all elements with fade-in
+            $('.category-card, .product-card, .card').addClass('fade-in');
+        });
+    </script>
+</body>
+</html>
