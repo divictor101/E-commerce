@@ -27,7 +27,7 @@ It was built to practice and demonstrate front-end web development skills, inclu
 
 ## Live Demo
 
-Add your live website link here when it is available.
+e-commerce-phi-one-29.vercel.app/
 
 ## Project Type
 
